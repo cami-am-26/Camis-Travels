@@ -2,7 +2,9 @@
 
 A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.
 
-**Status:** design and colors are defined. Next comes the skeleton of the app: the database is ready in Supabase and the skeleton is built. The site on Vercel comes next.
+**Live app:** https://camis-travels.vercel.app
+
+**Status:** the skeleton is online and ready for the first real content.
 
 ## How the code is organized
 
@@ -122,7 +124,8 @@ The database setup for both apps is in [`supabase/migrations`](supabase/migratio
 - [x] Turn off new sign-ups in Supabase
 - [x] Build the skeleton
 - [ ] Load the first real trip as a test
-- [ ] Publish on Vercel and test on a phone
+- [x] Publish on Vercel
+- [ ] Test on a phone
 - [ ] Add the other trips little by little
 
 ## Later ideas
