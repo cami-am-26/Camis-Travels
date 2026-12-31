@@ -32,7 +32,7 @@ It is designed for phones first and also works on a computer. The app is in Engl
 
 ## Screens
 
-- **Home:** totals for countries, cities, trips and food spots, plus the miles and kilometers flown, times around the world and progress to the Moon. A house button returns here from any screen.
+- **Home:** totals for countries, cities, trips, activities and food spots, plus the miles and kilometers flown, times around the world and progress to the Moon. A house button returns here from any screen.
 - **Map:** always visible, with one pin per city. Pins that are too close together group into one with a number.
 - **Place:** photos, a short summary, tips that can be filtered by type, and the other places on the same trip.
 - **Trip:** its places in order and the route on the map.
@@ -79,7 +79,7 @@ One real example is loaded first, to check that everything works before adding m
 - Dates show only the month and year.
 - A city visited more than once keeps one pin, and its page shows every visit.
 - Distance is an estimate. It adds up straight lines for plane legs, plus the flight home.
-- "Food spots" counts the Eat tips.
+- "Activities" counts the Do tips, and "Food spots" counts the Eat tips.
 - Photos are made smaller when uploaded, and their location data is removed.
 - Faces are blurred before uploading when Cami asks for it. House numbers and exact addresses of places to stay are left out unless Cami wants them shown.
 - Personal photos and content live in the app's database, never in this repository.
