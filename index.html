@@ -3,23 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>Cami’s Travels</title>
-<meta name="description" content="A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.">
+<meta name="description" content="Cami’s trips on a globe: distance traveled, places visited, photos, stories and tips.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7fd8cf">
+<meta name="theme-color" content="#16070c">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="dash">
+<div id="dash"><section id="world" aria-label="Trips on the globe"><header><h1>Cami’s Travels</h1><div id="years" role="group" aria-label="Year"></div></header><canvas id="globe" role="img" aria-label="Globe"></canvas><div id="caption" hidden></div></section>
+<div id="metrics"><p class="mut">Loading the trips…</p></div></div>
+<section id="stamps" aria-label="Stamps"></section>
 <div id="map" aria-label="World map of visited places"></div>
 <div class="top">
-  <button id="home" data-go="home" aria-label="Home"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10l8-7 8 7M5 9v10h12V9M9 19v-6h4v6"/></svg></button>
   <label for="q"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><span class="sr">Search</span>
   <input id="q" placeholder="City, country or tip" autocomplete="off" enterkeyhint="search"><button id="clear" aria-label="Clear search" hidden>×</button></label>
   <button id="add" data-a="add" aria-label="Add place" hidden>Add</button>
 </div>
-<main id="panel"><button id="grab" aria-label="Expand or shrink panel"><i></i></button><div id="body"><h1>Cami’s Travels</h1><p class="mut">Loading the map…</p></div></main>
+<main id="panel"><button id="grab" aria-label="Expand or shrink panel"><i></i></button><div id="body"></div></main>
+<nav id="tabs" aria-label="Main"><button data-go="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9S9 6 12 3z"/></svg>Dashboard</button><button data-go="explore"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg>Explore</button><button data-go="stamps"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 13.5C9.5 10.5 7.5 9.8 7.5 7a4.5 4.5 0 0 1 9 0c0 2.8-2 3.5-2 6.5"/><path d="M5 13.5h14v4H5zM5 21h14"/></svg>Stamps</button></nav>
+<div id="tip" role="status" hidden></div>
 <div id="toast" role="status" hidden></div>
 <script src="vendor/leaflet-1.9.4.js"></script>
 <script src="vendor/topojson-client-3.js"></script>
@@ -27,6 +31,11 @@
 <script src="vendor/supabase-2.js"></script>
 <script src="config.js"></script>
 <script src="shared.js"></script>
+<script src="vendor/d3-geo-3.js"></script>
+<script src="globe.js"></script>
 <script src="app.js"></script>
+<script src="countries.js"></script>
+<script src="dashboard.js"></script>
+<script src="stamps.js"></script>
 </body>
 </html>

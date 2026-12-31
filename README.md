@@ -1,10 +1,10 @@
 # Cami's Travels
 
-A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.
+A personal travel dashboard: trips on a globe, how far they add up to, a stamp for every country, and the photos, stories and tips from each place.
 
 **Live app:** https://camis-travels.vercel.app
 
-**Status:** the skeleton is online and ready for the first real content.
+**Status:** online, with trips added little by little.
 
 ## How the code is organized
 
@@ -12,10 +12,12 @@ The app is plain HTML, CSS and JavaScript, so there is nothing to install or bui
 
 | File | What it does |
 |---|---|
-| `index.html`, `styles.css`, `app.js` | The app |
+| `index.html`, `styles.css`, `app.js` | The page, its styles, the map and the Explore tab |
+| `dashboard.js`, `globe.js` | The Dashboard tab: metrics, charts, timeline and the globe |
+| `stamps.js`, `countries.js` | The Stamps tab and the facts for each country |
 | `shared.js` | Database, login, photos and map. Both apps use the same copy |
 | `config.js` | Public address and key of the database, and the links between the two apps |
-| `vendor/` | Map and database libraries, and country shapes |
+| `vendor/` | Map, globe and database libraries, country shapes and flags |
 | `mockup/` | The original clickable mockup |
 
 To run it on a computer, serve this folder with any web server, such as `npx serve`.
@@ -32,8 +34,11 @@ It is designed for phones first and also works on a computer. The app is in Engl
 
 ## Screens
 
-- **Home:** totals for countries, cities, trips, activities and food spots, plus the miles and kilometers flown, times around the world and progress to the Moon. A house button returns here from any screen.
-- **Map:** always visible, with one pin per city. Pins that are too close together group into one with a number.
+The app has three tabs: a floating bar at the bottom on a phone, a side bar on a computer.
+
+- **Dashboard:** a globe with each trip as a connected route, a year filter, miles or kilometers, and these metrics: total distance, distance by plane, by car and by other transport, share of the way around the Earth, trips, continents, countries, cities, activities, food spots, distance by trip and by year, records and a timeline. The arrows under the globe step through the trips. The same numbers are also in a table.
+- **Explore:** search, the map with one pin per city, the trips and every recommendation. The city always appears with its country. Pins that are too close together group into one with a number.
+- **Stamps:** one stamp per country, with its flag, capital, population, official languages, the month of the first visit and links to its trips. A trip to a new country adds its stamp by itself.
 - **Place:** photos, a short summary, tips that can be filtered by type, and the other places on the same trip.
 - **Trip:** its places in order and the route on the map.
 - **Search:** by city, country or tip. If nothing matches, it says so and suggests countries.
@@ -46,16 +51,19 @@ Aquatic tones against reddish, earthy ones. The app has a light and a dark versi
 | Color | Light | Used for |
 |---|---|---|
 | Aqua | `#7fd8cf` | Sea and highlights |
-| Burgundy | `#7d1b34` | Pins, main buttons and the distance card |
+| Night burgundy | `#16070c` | Background of the globe and the tab bar |
+| Burgundy | `#7d1b34` | Pins and main buttons |
 | Terracotta | `#c8643c` | Routes and selected items |
 | Sand | `#fdf5ea` | Land |
 | Dark reddish brown | `#3b1219` | Text |
+
+In the charts, teal `#0f9688` is plane, burgundy `#9b2247` is car and ochre `#c47f1d` is train, bus and boat. The three were checked to be distinguishable for people with color blindness.
 
 ## First version: the skeleton
 
 The first version is the complete working app with the real content still to come. It includes:
 
-- Home, map, place, trip, search and the form to add or edit a place.
+- Dashboard, map, place, trip, search and the form to add or edit a place.
 - The owner login and the shared database.
 - The final colors, in light and dark versions.
 - Clear empty screens where there is no content yet. No invented content goes online.
@@ -78,7 +86,9 @@ One real example is loaded first, to check that everything works before adding m
 - Anyone with the link can view and search without an account.
 - Dates show only the month and year.
 - A city visited more than once keeps one pin, and its page shows every visit.
-- Distance is an estimate. It adds up straight lines for plane legs, plus the flight home.
+- Distance is an estimate and includes the way home. Plane and boat legs are straight lines between cities. Car, train and bus legs are straight lines plus 25%, because roads and tracks bend.
+- The way home counts with the same transport as the first leg, and only when the starting city is known.
+- Country facts: capitals and languages come from [world-countries](https://github.com/mledoze/countries) (ODbL), flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT) and population from the World Bank, 2025, [as published by Destatis](https://www.destatis.de/EN/Themes/Countries-Regions/International-Statistics/Data-Topic/Tables/BasicData_Population.html). A country without a figure shows no population.
 - "Activities" counts the Do tips, and "Food spots" counts the Eat tips.
 - Photos are made smaller when uploaded, and their location data is removed.
 - Faces are blurred before uploading when Cami asks for it. House numbers and exact addresses of places to stay are left out unless Cami wants them shown.
@@ -92,7 +102,7 @@ One real example is loaded first, to check that everything works before adding m
 3. If something is missing or unclear, Claude asks. Nothing is made up.
 4. Cami checks it, and then Claude uploads it to the app.
 
-**What to send for a trip:** the city and country, month and year, what you did, any tips (do, see, eat or buy), up to 10 photos and which one is the cover. For the miles, also the starting city and how you got there.
+**What to send for a trip:** the city and country, month and year, what you did, any tips (do, see, eat or buy), up to 10 photos and which one is the cover. For the distance, also the starting city and how you got there.
 
 Cami can also add content directly in the app after logging in.
 
@@ -123,7 +133,7 @@ The database setup for both apps is in [`supabase/migrations`](supabase/migratio
 - [x] Create the owner login
 - [x] Turn off new sign-ups in Supabase
 - [x] Build the skeleton
-- [ ] Load the first real trip as a test
+- [x] Load the first real trip as a test
 - [x] Publish on Vercel
 - [ ] Test on a phone
 - [ ] Add the other trips little by little
