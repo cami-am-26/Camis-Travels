@@ -2,7 +2,21 @@
 
 A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.
 
-**Status:** design and colors are defined. Next comes the skeleton of the app: the database is ready in Supabase, and the site on Vercel comes after.
+**Status:** design and colors are defined. Next comes the skeleton of the app: the database is ready in Supabase and the skeleton is built. The site on Vercel comes next.
+
+## How the code is organized
+
+The app is plain HTML, CSS and JavaScript, so there is nothing to install or build.
+
+| File | What it does |
+|---|---|
+| `index.html`, `styles.css`, `app.js` | The app |
+| `shared.js` | Database, login, photos and map. Both apps use the same copy |
+| `config.js` | Public address and key of the database, and the links between the two apps |
+| `vendor/` | Map and database libraries, and country shapes |
+| `mockup/` | The original clickable mockup |
+
+To run it on a computer, serve this folder with any web server, such as `npx serve`.
 
 ## Try the mockup
 
@@ -104,8 +118,9 @@ The database setup for both apps is in [`supabase/migrations`](supabase/migratio
 - [x] Add the mockup to this repository
 - [x] Plan and approve the shared data and permissions for both apps
 - [x] Create the database, permissions and photo space in Supabase
-- [ ] Create the owner login and turn off sign-ups
-- [ ] Build the skeleton
+- [x] Create the owner login
+- [ ] Turn off new sign-ups in Supabase
+- [x] Build the skeleton
 - [ ] Load the first real trip as a test
 - [ ] Publish on Vercel and test on a phone
 - [ ] Add the other trips little by little
