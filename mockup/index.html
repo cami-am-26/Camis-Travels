@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cami's Travels</title>
+<meta name="claude:search" content="Clickable mockup of a travel journal app. A full-screen world map with red pins opens a page for each city with a summary, photos and tips on what to do, see, eat and buy. The home adds up countries, cities, trips and miles flown. Visitors search by city, country or tip; the owner adds places and groups them into trips. Also: travel blog, trip map, places visited.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#6fc7d3,#0b2c36);--land:light-dark(#fdfcf6,#21505c);--edge:light-dark(#a9cfd0,#0b2c36);
+--bg:light-dark(#fff,#0f1f25);--up:light-dark(#eef6f6,#1b3139);--ink:light-dark(#0d2f39,#f1f8f8);--mut:light-dark(#4d6a72,#a5bec4);--line:light-dark(#d5e4e5,#2b454e);
+--pin:light-dark(#e2331f,#ff5a45);--onpin:light-dark(#fff,#210a06);--sun:#ffc42e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:44px;text-align:start}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:21px;margin:26px 0 10px}h3{font-size:17px;line-height:1.25}
+p{margin:0}.mut{color:var(--mut);font-size:15px}
+#map{position:fixed;inset:0;background:var(--sea);z-index:0;font:inherit}
+.leaflet-container a{color:inherit}
+.leaflet-control-attribution{font-size:13px!important;background:none!important;color:var(--ink)!important}
+.leaflet-bar{border:0!important;box-shadow:0 2px 10px #0d2f3940}.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+.ctry{white-space:nowrap;font-size:13px;color:var(--mut);transform:translate(-50%,-50%);width:auto!important;height:auto!important}
+.pin svg{display:block;filter:drop-shadow(0 3px 3px #0d2f3955);transition:transform .15s;transform-origin:50% 100%}
+.pin path{fill:var(--pin);stroke:var(--bg);stroke-width:2}.pin circle{fill:var(--bg)}.pin text{fill:var(--onpin);font:700 16px Figtree,sans-serif;text-anchor:middle}
+.pin span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:14px;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);display:none}
+.near .pin span,.pin:hover span,.pin:focus span,.pin.on span,.pin.leg span{display:block}
+.pin.on svg{transform:scale(1.35)}.pin.on circle{fill:var(--sun)}
+.top{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px}
+.top label{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:99px;padding:0 6px 0 16px;box-shadow:0 2px 14px #0d2f3940}
+.top input{flex:1;border:0;background:none;height:50px;outline:0}.top label:focus-within{outline:3px solid var(--sun)}
+.top svg{flex:none}#clear{width:44px;text-align:center;font-size:22px;color:var(--mut)}
+#add{background:var(--pin);color:var(--onpin);font-weight:700;border-radius:99px;padding:0 20px;box-shadow:0 2px 14px #0d2f3940;white-space:nowrap}
+#panel{position:fixed;z-index:2;left:0;right:0;bottom:0;height:62%;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -4px 24px #0d2f3933;display:flex;flex-direction:column}
+#panel.low{height:26%}#panel.full{height:calc(100% - 84px)}
+#grab{align-self:center;width:88px;min-height:30px;display:grid;place-items:center;flex:none}#grab i{width:44px;height:5px;border-radius:9px;background:var(--line)}
+#body{flex:1;overflow:auto;padding:0 18px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(min-width:760px){.top{left:16px;right:auto;width:420px;top:16px}#panel,#panel.low,#panel.full{left:16px;right:auto;width:420px;top:80px;bottom:16px;height:auto;border-radius:22px;padding-top:18px}#grab{display:none}}
+.back{color:var(--mut);font-weight:600}
+.trip{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;width:100%;padding:10px 0;border-bottom:1px solid var(--line)}
+.trip:last-of-type{border:0}.trip svg,.trip img{width:92px;height:70px;border-radius:12px;object-fit:cover;display:block}
+.pics{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -18px;padding:0 18px;scroll-padding:18px}
+.pics>*{flex:none;width:88%;height:200px;border-radius:16px;object-fit:cover;scroll-snap-align:start;margin:0;position:relative;overflow:hidden}
+.pics>:only-child{width:100%}.pics svg{width:100%;height:100%;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.chips button{padding:0 16px;border-radius:99px;background:var(--up);font-weight:600}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tip{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);width:100%}
+.tip b{color:var(--pin);font-weight:700}.tip:last-child{border:0}
+.route{list-style:none;margin:0;padding:0}.route li{position:relative}
+.route button{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;width:100%;padding:8px 0}
+.route i{width:18px;height:18px;border-radius:50%;background:var(--bg);border:5px solid var(--pin);margin:auto;z-index:1}
+.route li:not(:last-child)::after{content:"";position:absolute;left:12px;top:50%;height:100%;border-left:4px dotted var(--sun)}
+.route [aria-current] i{background:var(--pin)}.route [aria-current] h3{color:var(--pin)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{padding:0 18px;border-radius:99px;background:var(--up);font-weight:600}.btn.go{background:var(--pin);color:var(--onpin);font-weight:700}
+form label,fieldset legend{display:block;font-weight:600;margin:16px 0 6px;padding:0}
+form input:not([type=file]),form select,form textarea{width:100%;background:var(--up);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px}
+textarea{resize:vertical;line-height:1.45}fieldset{border:0;padding:0;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tr{display:grid;grid-template-columns:96px 1fr 44px;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.tr textarea{grid-column:1/-1}
+.x{text-align:center;font-size:22px;color:var(--mut)}
+.th{display:flex;flex-wrap:wrap;gap:8px}.th div{position:relative}.th img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
+.th button{position:absolute;top:0;right:0;width:44px;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+input[type=file]{padding:10px 0;width:100%}
+.err{color:var(--pin);font-weight:600;margin-top:12px}
+.note{font-size:14px;color:var(--mut);margin-top:22px}
+#home{flex:none;width:50px;height:50px;border-radius:50%;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 14px #0d2f3940}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 18px}.stats b,.fly b{display:block;font:700 34px/1 Gabarito,Figtree,sans-serif}.stats span{font-size:14px;color:var(--mut)}
+.fly{background:light-dark(#0d4350,#174a57);color:#fff;border-radius:18px;padding:18px;display:grid;gap:14px}.fly b{font-size:38px;color:var(--sun)}
+.moon{position:relative;height:36px;display:flex;align-items:center}.moon i{flex:1;height:6px;margin:0 -2px;background:#ffffff38}.moon i i{display:block;height:6px;margin:0;background:var(--sun)}.moon svg{flex:none}
+.th .cov{outline:4px solid var(--sun)}.th div>button:first-child{position:static;width:auto;min-height:0;display:block}
+#toast{position:fixed;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 20px;display:flex;gap:16px;align-items:center;white-space:nowrap}#toast[hidden]{display:none}#toast button{font-weight:700;text-decoration:underline}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="World map of visited places"></div>
+<div class="top">
+  <button id="home" data-go="home" aria-label="Home"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 10l8-7 8 7M5 9v10h12V9M9 19v-6h4v6"/></svg></button>
+  <label for="q"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><span class="sr">Search</span>
+  <input id="q" placeholder="City, country or tip" autocomplete="off" enterkeyhint="search"><button id="clear" aria-label="Clear search" hidden>×</button></label>
+  <button id="add" aria-label="Add place">Add</button>
+</div>
+<main id="panel"><button id="grab" aria-label="Expand or shrink panel"><i></i></button><div id="body"><h1>Cami’s Travels</h1><p class="mut">Loading the map…</p></div></main>
+<div id="toast" role="status" hidden></div>
+<script src="vendor/leaflet-1.9.4.js"></script>
+<script src="vendor/topojson-client-3.js"></script>
+<script src="world.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const KINDS=['Do','See','Eat','Buy'];
+
+/* ---------- sample data: invented trips, real places ---------- */
+const SAMPLE={trips:[{id:'t1',name:'Amsterdam, Turkey and Egypt',from:'New York'},{id:'t2',name:'Kyoto',from:'New York'},{id:'t3',name:'Portugal by train',from:'New York'},{id:'t4',name:'Mexico City',from:'New York'},{id:'t5',name:'Cape Town',from:'New York'}],
+stops:[
+{id:'amsterdam',trip:'t1',city:'Amsterdam',country:'Netherlands',lat:52.37,lng:4.9,date:'2025-04',summary:'First stop of the trip. We rented bikes on day one and barely used anything else. Mornings in museums, afternoons along the canals, and one rainy day saved by a brown café.',tips:[['See','Rijksmuseum','Book a time slot online and go straight to Vermeer’s The Milkmaid before the groups arrive.'],['Do','Bike through Vondelpark','Rent for the full day. Ring the bell, stay right and never stop in the bike lane.'],['Eat','Stroopwafel at Albert Cuyp Market','Get it warm from a stall, not packaged.'],['Buy','Aged Gouda','Ask for it vacuum-packed so it travels well.']]},
+{id:'istanbul',trip:'t1',city:'Istanbul',country:'Turkey',lat:41.01,lng:28.98,date:'2025-04',summary:'The city that surprised me most. We crossed between Europe and Asia by ferry almost every day and ended most evenings with tea by the water.',tips:[['Do','Ferry from Eminönü to Kadıköy','A cheap ride with the best view of the skyline. Go at sunset and sit outside.'],['See','Hagia Sophia','Bring a scarf and expect a line. Early morning is calmer.'],['Eat','Turkish breakfast in Beşiktaş','Go hungry and share. The table fills with small plates.'],['Buy','Spices at the Spice Bazaar','Taste before buying and compare two or three stalls.']]},
+{id:'cairo',trip:'t1',city:'Cairo',country:'Egypt',lat:30.04,lng:31.24,date:'2025-05',summary:'Loud, warm and unforgettable. Seeing the pyramids appear behind the city was the highlight of the whole trip.',tips:[['See','Pyramids of Giza','Arrive at opening time for cooler air and fewer people. Agree on any camel price first.'],['See','Grand Egyptian Museum','Next to the pyramids. Leave at least half a day.'],['Eat','Koshary','Rice, lentils, pasta and crispy onions. Add the garlic vinegar.'],['Buy','A lamp at Khan el-Khalili','Bargaining is part of it. Walk the side streets, where it’s quieter.']]},
+{id:'kyoto',trip:'t2',city:'Kyoto',country:'Japan',lat:35.01,lng:135.77,date:'2024-11',summary:'A slow week of temples, gardens and red maple leaves. I picked one neighborhood per day and walked it from end to end.',tips:[['See','Fushimi Inari','Go before 8 and keep climbing. Most people turn back after the first gates.'],['Do','Arashiyama on foot','Start at the bamboo grove early, then cross the bridge to the river.'],['Eat','Nishiki Market','Try small bites from several stalls, and eat beside each one.'],['Buy','Ceramics near Kiyomizu-dera','The shops on the way down the hill have simple, beautiful bowls.']]},
+{id:'lisbon',trip:'t3',city:'Lisbon',country:'Portugal',lat:38.72,lng:-9.14,date:'2024-06',summary:'Hills, tiles and golden light. We planned very little and let the viewpoints decide each afternoon.',tips:[['Do','Tram 28','Board at the first stop, early, to get a seat.'],['See','National Tile Museum','Five centuries of tiles inside an old convent.'],['Eat','Pastéis de Belém','The line for takeaway is long. Sitting inside is often faster.'],['Buy','Tinned sardines','Colorful, light and easy to carry home.']]},
+{id:'porto',trip:'t3',city:'Porto',country:'Portugal',lat:41.15,lng:-8.61,date:'2024-06',summary:'About three hours north of Lisbon by train. Smaller and easier to walk, with the river always in sight.',tips:[['Do','Cross the Dom Luís I Bridge','Take the upper level at sunset, then walk down to the river.'],['See','Livraria Lello','Buy the entry ticket online. Its price goes toward a book.'],['Eat','Francesinha','A huge sandwich in beer sauce. Share one.'],['Buy','Port wine in Vila Nova de Gaia','Do a tasting first, then buy the one you liked.']]},
+{id:'mexico-city',trip:'t4',city:'Mexico City',country:'Mexico',lat:19.43,lng:-99.13,date:'2023-10',summary:'I went for the food and stayed for the museums. Five days were not enough.',tips:[['See','National Museum of Anthropology','Closed on Mondays. Start with the Mexica hall.'],['Do','Boat ride in Xochimilco','Go with a group and split the cost of the boat.'],['Eat','Tacos al pastor','Look for the spinning trompo and a line of locals.'],['Buy','Crafts at La Ciudadela','One market with work from many regions.']]},
+{id:'cape-town',trip:'t5',city:'Cape Town',country:'South Africa',lat:-33.92,lng:18.42,date:'2023-02',summary:'Mountain in the morning, beach in the afternoon. Renting a car made the whole coast possible.',tips:[['Do','Table Mountain','The cable car closes in strong wind, so go on the first clear day.'],['See','Penguins at Boulders Beach','Use the boardwalk and keep your distance.'],['Eat','Cape Malay curry in Bo-Kaap','Mild, sweet and spiced. Order it with roti.'],['Buy','Local design at the Watershed','A covered market at the V&A Waterfront.']]}]};
+const BY=['Plane','Train','Bus','Car','Boat'];
+SAMPLE.stops.forEach(s=>{s.photos=[];s.by=s.id==='porto'?'Train':'Plane';s.tips=s.tips.map(([k,n,t])=>({k,n,t}))});
+/* cities the mockup can locate by name; the real app would look up any city */
+const CITIES=Object.fromEntries(`Athens,Greece,37.98,23.73|Auckland,New Zealand,-36.85,174.76|Bali,Indonesia,-8.65,115.22|Bangkok,Thailand,13.76,100.5|Barcelona,Spain,41.39,2.17|Berlin,Germany,52.52,13.4|Bogotá,Colombia,4.71,-74.07|Budapest,Hungary,47.5,19.04|Buenos Aires,Argentina,-34.6,-58.38|Cartagena,Colombia,10.39,-75.51|Chicago,United States,41.88,-87.63|Copenhagen,Denmark,55.68,12.57|Cusco,Peru,-13.53,-71.97|Dubai,United Arab Emirates,25.2,55.27|Dublin,Ireland,53.35,-6.26|Hanoi,Vietnam,21.03,105.85|Havana,Cuba,23.11,-82.37|Hong Kong,China,22.32,114.17|Lima,Peru,-12.05,-77.04|London,United Kingdom,51.51,-.13|Los Angeles,United States,34.05,-118.24|Madrid,Spain,40.42,-3.7|Marrakesh,Morocco,31.63,-7.99|Medellín,Colombia,6.24,-75.58|Miami,United States,25.76,-80.19|Milan,Italy,45.46,9.19|Montevideo,Uruguay,-34.9,-56.16|New York,United States,40.71,-74.01|Paris,France,48.86,2.35|Prague,Czechia,50.08,14.44|Quito,Ecuador,-.18,-78.47|Reykjavik,Iceland,64.15,-21.94|Rio de Janeiro,Brazil,-22.91,-43.17|Rome,Italy,41.9,12.5|San Francisco,United States,37.77,-122.42|San Pedro de Atacama,Chile,-22.91,-68.2|Santiago,Chile,-33.45,-70.67|Seoul,South Korea,37.57,126.98|Singapore,Singapore,1.35,103.82|Sydney,Australia,-33.87,151.21|Tokyo,Japan,35.68,139.69|Valparaíso,Chile,-33.05,-71.61|Vienna,Austria,48.21,16.37`.split('|').map(r=>{const[c,k,a,o]=r.split(',');return[norm(c),{city:c,country:k,lat:+a,lng:+o}]}));
+
+/* ---------- drawings that stand in for photos ---------- */
+const P=(d,f)=>`<path d="${d}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+const house=(x,w,h,f)=>P(`M${x} 160V${160-h}h${w*.2}v-9h${w*.15}l${w*.15}-9 ${w*.15} 9h${w*.15}v9h${w*.2}V160z`,f)+[0,1,2].map(i=>R(x+w*.2,170-h+i*24,w*.2,14,'#fff8dc')+R(x+w*.6,170-h+i*24,w*.2,14,'#fff8dc')).join('');
+const ART={
+amsterdam:['#ffd9a0',()=>C(250,45,20,'#fff3c9')+[['#a63d2f',82],['#2f5d62',98],['#d98032',86],['#5b3a3a',102],['#c2543d',84],['#31708e',94],['#8c3b32',88]].map(([f,h],i)=>house(6+i*42,40,h,f)).join('')+R(0,160,300,40,'#3b8ea5')+P('M60 168h90l-12 16H72z','#1f3b45')+R(82,160,40,8,'#f4e3c1')],
+istanbul:['#f7a77b',()=>C(70,60,24,'#ffe2ae')+P('M0 200v-50q150-20 300 0v50z','#4f8f9f')+['M92 150v-32q58-62 116 0v32z','M66 150v-20q26-30 52 0v20z','M182 150v-20q26-30 52 0v20z'].map(d=>P(d,'#5a3d5c')).join('')+[48,82,212,246].map(x=>P(`M${x} 150V62l4-16 4 16v88z`,'#46304a')).join('')+R(48,138,206,16,'#46304a')+P('M0 200v-30q150-14 300 0v30z','#2f7486')],
+cairo:['#ffcf70',()=>C(232,46,22,'#fff2c4')+P('M0 150h300v50H0z','#e0a04a')+P('M20 158L98 56l78 102z','#d99438')+P('M98 56l78 102h-52z','#a86a24')+P('M140 160l58-76 58 76z','#e3a548')+P('M198 84l58 76h-40z','#b57729')+P('M0 200v-28q90-22 180 0t120-4v32z','#c98533')],
+kyoto:['#f6c5b4',()=>C(150,82,46,'#fff0e2')+P('M0 160q60-60 130-24t170-14v78H0z','#7a9a78')+R(92,74,13,110,'#c9301f')+R(195,74,13,110,'#c9301f')+P('M66 52q84 16 168 0l-6 18q-78 12-156 0z','#a3200f')+R(82,86,136,10,'#c9301f')+P('M0 200v-24q150-18 300 0v24z','#4f6f52')],
+lisbon:['#8fd3e8',()=>[[0,'#f3b27a',70],[52,'#f7e0a3',92],[190,'#ee9a80',84],[244,'#f5d08a',66]].map(([x,f,h])=>R(x,160-h,56,h,f)+P(`M${x-3} ${160-h}l31-18 31 18z`,'#c8553d')+R(x+10,174-h,12,18,'#5f8ea0')+R(x+34,174-h,12,18,'#5f8ea0')).join('')+R(0,158,300,42,'#8b8f94')+R(86,88,128,76,'#f5c518')+R(80,80,140,10,'#fff')+[94,124,154,184].map(x=>R(x,98,22,26,'#26434d')).join('')+R(86,134,128,8,'#fff')+C(112,168,10,'#26343a')+C(188,168,10,'#26343a')],
+porto:['#ffd6b0',()=>P('M0 170V96l40-16 40 20v70z','#d9785a')+P('M220 170V92l44-22 36 18v82z','#c9654c')+R(0,150,300,50,'#4a90a4')+P('M40 152q110-130 220 0h-14q-96-108-192 0z','#37474f')+R(0,82,300,8,'#37474f')+[80,105,130,170,195,220].map(x=>R(x,88,4,x>110&&x<190?10:34,'#37474f')).join('')+P('M110 172h80l-12 14h-56z','#6b3f2a')],
+'mexico-city':['#ffb3a1',()=>P('M0 160L84 60l28 26 26-14 90 88z','#7c6a9c')+P('M84 60l28 26 26-14-16-12-12 6z','#fff')+R(0,156,300,44,'#6f9f5a')+[0,1,2,3,4].map(i=>P(`M${120+i*14} ${164-i*17}l8-17h${150-i*28-16}l8 17z`,i%2?'#d9a066':'#c4874e')).join('')+R(188,96,14,68,'#f0c48a')],
+'cape-town':['#9adcf0',()=>C(60,42,18,'#fff4c2')+P('M0 150l52-76 16-8h150l20 14 62 70z','#5f7f86')+P('M68 66h150l20 14H60z','#fff')+P('M150 150l70-50 80 50z','#47666c')+R(0,146,300,54,'#1f8fa8')+P('M0 200v-26q80-22 160 0t140 6v20z','#f3dba7')]};
+const art=id=>{const a=ART[id]||['#bfe6ea',()=>P('M0 160q80-70 160-20t140-10v70H0z','#5fa7a0')+C(220,50,22,'#fff4c2')];return`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing in place of a photo">${R(0,0,300,200,a[0])}${a[1]()}</svg>`};
+/* three views of the drawing, to show how several photos look */
+const shots=id=>['0 0 300 200','110 50 180 120','10 70 165 110'].map(v=>`<figure>${art(id).replace('0 0 300 200',v)}</figure>`).join('');
+const cover=s=>s.photos[0]?`<img src="${esc(s.photos[0])}" alt="">`:art(s.id);
+
+/* ---------- state ---------- */
+const KEY='travel-map-mockup-1';
+let data=structuredClone(SAMPLE),view={n:'home'},form=null,kind='All',err='',undo=null,sel=null;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d?.stops){data=d;data.trips.forEach(t=>t.from??=SAMPLE.trips.find(x=>x.id===t.id)?.from??'');data.stops.forEach(s=>{s.by??=SAMPLE.stops.find(x=>x.id===s.id)?.by??'Plane';delete s.days})}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch{return false}};
+const stop=id=>data.stops.find(s=>s.id===id),trip=id=>data.trips.find(t=>t.id===id);
+const stopsOf=t=>data.stops.filter(s=>s.trip===t).sort((a,b)=>a.date.localeCompare(b.date)); // stable: same month keeps its order
+const same=(a,b)=>norm(a.city)===norm(b.city)&&norm(a.country)===norm(b.country);
+const when=d=>new Date(+d.slice(0,4),+d.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const span=ss=>{const a=when(ss[0].date),b=when(ss.at(-1).date);return a===b?a:a+' to '+b};
+const locate=c=>CITIES[norm(c||'')]||data.stops.find(s=>norm(s.city)===norm(c||''));
+/* straight-line distance of every leg made by plane, plus the flight home when the trip began with one */
+const km=(a,b)=>{const q=Math.PI/180,h=Math.sin((b.lat-a.lat)*q/2)**2+Math.cos(a.lat*q)*Math.cos(b.lat*q)*Math.sin((b.lng-a.lng)*q/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const flown=()=>data.trips.reduce((sum,t)=>{const ss=stopsOf(t.id),h=locate(t.from);let at=h;for(const s of ss){if(at&&s.by==='Plane')sum+=km(at,s);at=s}return sum+(h&&ss[0]?.by==='Plane'?km(at,h):0)},0);
+const n=(x,w)=>x+' '+w+(x===1?'':'s');
+
+/* ---------- map ---------- */
+const wide=()=>innerWidth>=760,css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const map=L.map('map',{zoomControl:false,minZoom:.5,maxZoom:8,zoomSnap:.25,maxBounds:[[-75,-200],[86,200]],maxBoundsViscosity:.8,attributionControl:false});
+map.setView([25,15],2);
+/* on a phone the map fills only the part above the panel */
+const size=()=>{const h=innerWidth<760?Math.max(0,Math.min($('panel').offsetHeight,innerHeight*.62)-22)+'px':'0px';if($('map').style.bottom!==h){$('map').style.bottom=h;map.invalidateSize({pan:false})}};
+size();const ro=new ResizeObserver(size);ro.observe($('panel'));
+if(wide())L.control.zoom({position:'bottomright'}).addTo(map);
+const geo=topojson.feature(WORLD,WORLD.objects.countries);let tapped='';
+/* join shapes that cross the 180° line, so no edge is drawn across the whole map */
+geo.features.forEach(f=>(f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).forEach(p=>p.forEach(q=>{let k=0,hit=false;
+  for(let i=1;i<q.length;i++){const d=q[i][0]+k-q[i-1][0];if(d>180){k-=360;hit=true}else if(d<-180){k+=360;hit=true}q[i][0]+=k}
+  if(hit&&q.reduce((a,c)=>a+c[0],0)<0)q.forEach(c=>c[0]+=360)})));
+const land=L.geoJSON(geo,{renderer:L.canvas({padding:.4}),onEachFeature:(f,l)=>l.on('click',()=>tapped=f.properties.name)}).addTo(map);
+const paint=()=>{land.setStyle({fillColor:css('--land'),fillOpacity:1,color:css('--edge'),weight:1});line&&line.setStyle({color:css('--ink')})};
+/* country names, only where the country is wide enough on screen */
+const names=geo.features.map(f=>{const ps=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;let best=null;
+  for(const p of ps){let a=0,x=0,y=0;const r=p[0];for(let i=0;i<r.length-1;i++){const c=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a+=c;x+=(r[i][0]+r[i+1][0])*c;y+=(r[i][1]+r[i+1][1])*c}
+    const xs=r.map(q=>q[0]);if(a&&(!best||Math.abs(a)>best.a))best={a:Math.abs(a),lat:y/(3*a),lng:x/(3*a),w:Math.max(...xs)-Math.min(...xs)}}
+  return best&&{...best,name:f.properties.name}}).filter(Boolean);
+const nameLayer=L.layerGroup().addTo(map),pins=L.layerGroup().addTo(map);let line=null,ghost=null;
+const label=()=>{nameLayer.clearLayers();const z=map.getZoom(),px=256*2**z/360,b=map.getBounds().pad(.2);$('map').classList.toggle('near',z>=4.5);
+  names.forEach(c=>{if(c.w*px>c.name.length*7.5+14&&b.contains([c.lat,c.lng]))L.marker([c.lat,c.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'ctry',html:esc(c.name),iconSize:null})}).addTo(nameLayer)})};
+const PIN='<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 38.5C12 31 2 24 2 14.5a13 13 0 0 1 26 0C28 24 18 31 15 38.5z"/><circle cx="15" cy="14.5" r="5"/></svg>';
+const icon=(s,c='',k=0)=>L.divIcon({className:'pin '+c,html:(k?PIN.replace(/<circle.*?>/,`<text x="15" y="20">${k}</text>`):PIN)+`<span>${esc(s.city||'New place')}</span>`,iconSize:[30,40],iconAnchor:[15,39]});
+function drawPins(){
+  pins.clearLayers();line&&line.remove();line=null;
+  const on=view.n==='place'?stop(view.id):null,t=view.n==='trip'?view.id:on?.trip,route=t?stopsOf(t):[],seen=[];
+  const groups=[],px=s=>map.project([s.lat,s.lng]);
+  [...data.stops].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{
+    if(seen.some(x=>same(x,s)))return;seen.push(s);
+    const here=!!on&&same(on,s),solo=here||route.some(r=>same(r,s)),far=g=>px(g.ss[0]).distanceTo(px(s)),g=!solo&&groups.filter(g=>!g.solo&&far(g)<32).sort((a,b)=>far(a)-far(b))[0];
+    g?g.ss.push(s):groups.push({ss:[s],solo,here})});
+  groups.forEach(({ss,solo,here})=>{const s=ss[0],many=ss.length>1;
+    const m=L.marker(many?L.latLngBounds(ss.map(x=>[x.lat,x.lng])).getCenter():[s.lat,s.lng],{icon:many?icon({city:ss.map(x=>x.city).join(', ')},'',ss.length):icon(s,here?'on':solo?'leg':''),zIndexOffset:here?1000:0,riseOnHover:true}).addTo(pins);
+    m.getElement().setAttribute('aria-label',many?n(ss.length,'place')+': '+ss.map(x=>x.city).join(', '):s.city+', '+s.country);
+    m.on('click keypress',e=>{if(e.type!=='click'&&e.originalEvent.key!=='Enter')return;if(view.n==='form'){form.lat=s.lat;form.lng=s.lng;form.country=s.country;render(true)}else many?fit(ss,8):go({n:'place',id:s.id})})});
+  if(route.length>1)line=L.polyline(route.map(s=>[s.lat,s.lng]),{color:css('--ink'),weight:3,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(map);
+  ghost&&ghost.remove();ghost=null;if(view.n==='form'&&form.lat!=null)ghost=L.marker([form.lat,form.lng],{icon:icon(form,'on'),zIndexOffset:2000,interactive:false}).addTo(map);
+}
+/* keep the target clear of the panel */
+const pad=()=>wide()?{paddingTopLeft:[470,60],paddingBottomRight:[60,60]}:{paddingTopLeft:[28,110],paddingBottomRight:[28,46]};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Leaflet ignores a move that starts during a zoom, so the last one waits its turn */
+let waiting=null;
+const fit=(ss,z=5)=>{if(!ss.length)return;if(map._animatingZoom){waiting=[ss,z];return}map.fitBounds(L.latLngBounds(ss.map(s=>[s.lat,s.lng])),{...pad(),maxZoom:z,animate:!still})};
+map.on('zoomend',()=>setTimeout(()=>{if(waiting){const w=waiting;waiting=null;fit(...w)}}));
+map.on('zoomend moveend',label);map.on('zoomend',drawPins);
+map.on('click',e=>{if(view.n==='form'){form.lat=+e.latlng.lat.toFixed(3);form.lng=+e.latlng.lng.toFixed(3);if(tapped)form.country=tapped==='United States of America'?'United States':tapped;err='';render(true)}tapped=''});
+
+/* ---------- screens ---------- */
+const tripRow=t=>{const ss=stopsOf(t.id);return ss.length?`<button class="trip" data-go="${ss.length>1?'trip':'place'}" data-id="${esc(ss.length>1?t.id:ss[0].id)}">${cover(ss[0])}<span><h3>${esc(t.name)}</h3><span class="mut">${ss.length>1?n(ss.length,'place')+', ':''}${span(ss)}</span></span></button>`:''};
+const tipRow=(t,s)=>`<${s?`button data-go="place" data-id="${esc(s.id)}"`:'div'} class="tip"><b>${t.k}</b><span><h3>${esc(t.n)}</h3><span class="mut">${s?esc(s.city)+'. ':''}${esc(t.t)}</span></span></${s?'button':'div'}>`;
+const routeList=(ss,cur)=>`<ol class="route">${ss.map(s=>`<li><button data-go="place" data-id="${esc(s.id)}" ${s.id===cur?'aria-current="true"':''}><i></i><span><h3>${esc(s.city)}</h3><span class="mut">${esc(s.country)}, ${when(s.date)}</span></span></button></li>`).join('')}</ol>`;
+const newest=()=>[...data.trips].filter(t=>stopsOf(t.id).length).sort((a,b)=>stopsOf(b.id)[0].date.localeCompare(stopsOf(a.id)[0].date));
+const countries=()=>[...new Set(data.stops.map(s=>s.country))].sort();
+const V={
+home:()=>{const k=flown(),mi=k/1.609344,num=x=>Math.round(x).toLocaleString('en-US'),moon=k/384400*100,
+  cities=data.stops.filter((s,i)=>data.stops.findIndex(x=>same(x,s))===i).length,eat=data.stops.reduce((a,s)=>a+s.tips.filter(t=>t.k==='Eat').length,0);
+  return`<h1>Cami’s Travels</h1><div class="stats">${[[countries().length,'countries'],[cities,'cities'],[newest().length,'trips'],[eat,'food spots']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+  <section class="fly" aria-label="Distance flown"><div><b>${num(mi)} miles</b>flown, or ${num(k)} km</div><p>That’s ${(k/40075).toFixed(1)} times around the world, and ${moon<100?`${Math.round(moon)}% of the way to the Moon`:`${(moon/100).toFixed(1)} times the distance to the Moon`}.</p>
+  <div class="moon" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36">${C(18,18,17,'#6fc7d3')}${P('M8 8q7-5 11 0t-3 8-8 3-5-3 5-8zM21 19q8-3 10 2t-7 10-6-5 3-7z','#fdfcf6')}</svg><i><i style="width:${Math.min(100,moon)}%"></i></i><svg width="28" height="28" viewBox="0 0 28 28">${C(14,14,13,'#e8e6dc')}${C(10,10,3,'#c4c2b6')}${C(18,17,4,'#c4c2b6')}${C(9,19,2,'#c4c2b6')}</svg></div></section>
+  <h2>Trips</h2>${newest().map(tripRow).join('')}
+  <p class="note">Mockup with sample trips. The dates and stories are invented. Distances are straight lines between cities, starting from New York. Changes stay in this browser.</p><button class="back" data-a="reset">Reset the sample</button>`},
+place:()=>{const s=stop(view.id),ss=stopsOf(s.trip),others=data.stops.filter(o=>o!==s&&same(o,s)),ks=KINDS.filter(k=>s.tips.some(t=>t.k===k));if(kind!=='All'&&!ks.includes(kind))kind='All';
+  return`<button class="back" data-go="home">Home</button><h1>${esc(s.city)}</h1><p class="mut">${esc(s.country)}, ${when(s.date)}</p>
+  <div class="pics" tabindex="0" aria-label="Photos">${s.photos.length?s.photos.map((p,i)=>`<img src="${esc(p)}" alt="${esc(s.city)}, photo ${i+1}">`).join(''):ART[s.id]?shots(s.id):`<figure>${art(s.id)}</figure>`}</div><p class="mut" style="margin:-6px 0 12px">${s.photos.length||ART[s.id]?n(s.photos.length||3,'photo')+(s.photos.length===1?'':'. Swipe to see more.'):'No photos yet.'}</p>
+  <p>${esc(s.summary).replace(/\n/g,'<br>')}</p>
+  ${s.tips.length?`<h2>My tips</h2><div class="chips">${['All',...ks].map(k=>`<button data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('')}</div>${s.tips.filter(t=>kind==='All'||t.k===kind).map(t=>tipRow(t)).join('')}`:''}
+  ${ss.length>1?`<h2>Same trip: ${esc(trip(s.trip).name)}</h2>${routeList(ss,s.id)}`:''}
+  ${others.length?`<h2>Also visited</h2>${others.map(o=>`<button class="btn" data-go="place" data-id="${esc(o.id)}">${when(o.date)}, ${esc(trip(o.trip).name)}</button>`).join(' ')}`:''}
+  <div class="acts"><button class="btn" data-a="edit">Edit place</button><button class="btn" data-a="del">Delete</button></div>`},
+trip:()=>{const t=trip(view.id),ss=stopsOf(t.id);return`<button class="back" data-go="home">Home</button><h1>${esc(t.name)}</h1><p class="mut">${n(ss.length,'place')}, ${span(ss)}</p><div class="pics" tabindex="0" aria-label="Photos">${ss.map(s=>s.photos[0]?cover(s):`<figure>${art(s.id)}</figure>`).join('')}</div>${routeList(ss)}<div class="acts"><button class="btn" data-a="addto">Add a place to this trip</button></div>`},
+search:()=>{const q=norm(view.q),m=x=>norm(x).includes(q),ps=data.stops.filter(s=>m(s.city)||m(s.country)||m(trip(s.trip).name)).sort((a,b)=>(m(b.city)||m(b.country))-(m(a.city)||m(a.country))),ts=data.stops.filter(s=>!ps.includes(s)).flatMap(s=>s.tips.filter(t=>m(t.n)||m(t.t)||norm(t.k)===q).map(t=>[t,s]));
+  return ps.length+ts.length?`${ps.length?`<h2>Places</h2>${ps.map(s=>`<button class="trip" data-go="place" data-id="${esc(s.id)}">${cover(s)}<span><h3>${esc(s.city)}</h3><span class="mut">${esc(s.country)}, ${n(s.tips.length,'tip')}</span></span></button>`).join('')}`:''}${ts.length?`<h2>Tips</h2>${ts.map(([t,s])=>tipRow(t,s)).join('')}`:''}`
+  :`<h1>No tips for “${esc(view.q)}” yet</h1><p class="mut">Try one of these countries.</p><div class="chips" style="margin-top:16px">${countries().map(c=>`<button data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`},
+form:()=>`<button class="back" data-a="cancel">Cancel</button><h1>${form.id?'Edit place':'Add a place'}</h1><form id="f" novalidate>
+  <label for="city">City</label><input id="city" data-f="city" list="cl" value="${esc(form.city)}" placeholder="Rome" autocomplete="off"><datalist id="cl">${Object.values(CITIES).map(c=>`<option value="${esc(c.city)}">${esc(c.country)}</option>`).join('')}</datalist>
+  <label for="country">Country</label><input id="country" data-f="country" value="${esc(form.country)}">
+  <p class="mut" style="margin-top:8px">${form.lat==null?'Tap the map to place the pin, or pick a city from the list.':'The pin is on the map. Tap somewhere else to move it.'}</p>
+  <label for="trip">Trip</label><select id="trip" data-f="trip"><option value="">New trip</option>${newest().map(t=>`<option value="${esc(t.id)}" ${t.id===form.trip?'selected':''}>${esc(t.name)}</option>`).join('')}</select>
+  <div id="tnw" ${form.trip?'hidden':''}><label for="tname">Trip name</label><input id="tname" data-f="tname" value="${esc(form.tname)}" placeholder="Same as the city if left blank"></div>
+  <label for="from">Trip started in</label><input id="from" data-f="from" list="cl" value="${esc(form.from)}" placeholder="New York" autocomplete="off"><p class="mut" style="margin-top:6px">Used to add up the miles you flew.</p>
+  <div class="two"><div><label for="date">Month and year</label><input id="date" type="month" data-f="date" value="${esc(form.date)}" placeholder="2025-04"></div><div><label for="by">Got there by</label><select id="by" data-f="by">${BY.map(b=>`<option ${b===form.by?'selected':''}>${b}</option>`).join('')}</select></div></div>
+  <label for="summary">What did you do?</label><textarea id="summary" rows="4" data-f="summary">${esc(form.summary)}</textarea>
+  <fieldset><legend>Tips</legend>${form.tips.map((t,i)=>`<div class="tr"><select id="k${i}" aria-label="Tip ${i+1} type" data-t="k" data-i="${i}">${KINDS.map(k=>`<option ${k===t.k?'selected':''}>${k}</option>`).join('')}</select><input id="n${i}" aria-label="Tip ${i+1} name" placeholder="Name" data-t="n" data-i="${i}" value="${esc(t.n)}"><button type="button" class="x" data-a="deltip" data-i="${i}" aria-label="Remove tip ${i+1}">×</button><textarea id="t${i}" rows="2" aria-label="Tip ${i+1} advice" placeholder="Your advice" data-t="t" data-i="${i}">${esc(t.t)}</textarea></div>`).join('')}</fieldset>
+  <button type="button" class="back" data-a="addtip">Add a tip</button>
+  <label for="photos">Photos</label><p class="mut" style="margin-bottom:8px">Up to 10. The outlined one is the cover; tap another to change it.</p><div class="th">${form.photos.map((p,i)=>`<div><button type="button" data-a="coverpic" data-i="${i}" aria-label="Use photo ${i+1} as the cover"><img class="${i?'':'cov'}" src="${esc(p)}" alt="Photo ${i+1}"></button><button type="button" class="x" data-a="delpic" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('')}</div><input id="photos" type="file" accept="image/*" multiple>
+  <p class="err" role="alert">${esc(err)}</p><div class="acts"><button class="btn go">Save place</button></div></form>`};
+function render(keep){const b=$('body'),y=b.scrollTop;b.innerHTML=V[view.n]();b.scrollTop=keep?y:0;drawPins()}
+function go(v){view=v;err='';kind='All';if(v.n!=='search'){$('q').value='';$('clear').hidden=true}
+  $('panel').className='';$('add').hidden=v.n==='form';size();render();
+  if(v.n==='place')fit([stop(v.id)]);else if(v.n==='trip')fit(stopsOf(v.id));else if(v.n==='home')fit(data.stops)}
+function openForm(s,t=''){form=s?{...structuredClone(s),tname:'',from:trip(s.trip).from}:{city:'',country:'',lat:null,lng:null,trip:t,tname:'',date:'',by:'Plane',from:t?trip(t).from:'',summary:'',tips:[{k:'Do',n:'',t:''}],photos:[]};go({n:'form',from:view})}
+const clean=()=>data.trips=data.trips.filter(t=>data.stops.some(s=>s.trip===t.id));
+let timer;function toast(m,back){undo=back||null;$('toast').innerHTML=`<span>${esc(m)}</span>${back?'<button data-a="undo">Undo</button>':'<span style="height:44px"></span>'}`;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)}
+function submit(){
+  const f=form,c=f.city.trim();
+  err=!c?'Add the city.':f.lat==null?'Tap the map to place the pin.':!f.country.trim()?'Add the country.':!/^\d{4}-(0[1-9]|1[0-2])$/.test(f.date)?'Add the month as year and month, such as 2025-04.':f.from.trim()&&!locate(f.from)?'Pick the starting city from the list, or leave it blank.':'';
+  if(err){render(true);document.querySelector('.err').scrollIntoView({block:'nearest'});return}
+  const {tname,from,...s}=f;s.city=CITIES[norm(c)]?.city||c;s.country=f.country.trim();s.tips=f.tips.filter(t=>t.n.trim());
+  if(!s.trip){s.trip='t'+Date.now();data.trips.push({id:s.trip,name:tname.trim()||s.city})}
+  trip(s.trip).from=locate(from)?.city||'';
+  if(s.id)data.stops=data.stops.map(x=>x.id===s.id?s:x);else{const slug=norm(c).replace(/[^a-z0-9]+/g,'-');s.id=stop(slug)?slug+'-'+Date.now():slug;data.stops.push(s)}
+  clean();const ok=save();form=null;go({n:'place',id:s.id});toast(ok?'Place saved':'Saved until you close this page');
+}
+const A={
+reset(){const old=data;data=structuredClone(SAMPLE);save();go({n:'home'});toast('Sample restored',()=>{data=old;save();go({n:'home'})})},
+edit(){openForm(stop(view.id))},addto(){openForm(null,view.id)},
+cancel(){const f=view.from;form=null;go(f&&f.n!=='form'&&f.n!=='search'?f:{n:'home'})},
+del(){const old=structuredClone(data),v=view,c=stop(view.id).city;data.stops=data.stops.filter(s=>s.id!==view.id);clean();save();go({n:'home'});toast(c+' deleted',()=>{data=old;save();go(v)})},
+undo(){const u=undo;$('toast').hidden=true;u&&u()},
+addtip(){form.tips.push({k:'Do',n:'',t:''});render(true);$('n'+(form.tips.length-1)).focus()},
+deltip(i){form.tips.splice(i,1);render(true)},coverpic(i){form.photos.unshift(form.photos.splice(i,1)[0]);render(true)},delpic(i){form.photos.splice(i,1);render(true)}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)go({n:d.go,id:d.id});else if(d.k){kind=d.k;render(true)}else if(d.q){$('q').value=d.q;search()}else if(d.a)A[d.a](d.i)});
+document.addEventListener('submit',e=>{e.preventDefault();submit()});
+$('body').addEventListener('input',e=>{const d=e.target.dataset,v=e.target.value;
+  if(d.t)form.tips[d.i][d.t]=v;else if(d.f){form[d.f]=v;
+    if(d.f==='trip'){$('tnw').hidden=!!v;if(v)$('from').value=form.from=trip(v).from}
+    if(d.f==='city'){const c=CITIES[norm(v)]||data.stops.find(s=>norm(s.city)===norm(v));if(c){form.country=c.country;form.lat=c.lat;form.lng=c.lng;$('country').value=c.country;drawPins();fit([form])}}}});
+$('body').addEventListener('change',async e=>{if(e.target.id!=='photos')return;const f=form;
+  for(const file of e.target.files){if(f.photos.length>=10){err='Only the first 10 photos were added.';break}try{const im=await createImageBitmap(file),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);f.photos.push(c.toDataURL('image/jpeg',.78))}catch{err='One photo could not be opened. Try a JPG or PNG.'}}
+  if(form===f)render(true)});
+function search(){const q=$('q').value;$('clear').hidden=!q;if(!q.trim())return go({n:'home'});view={n:'search',q:q.trim()};form=null;$('add').hidden=false;$('panel').className='';render()}
+$('q').addEventListener('input',search);$('q').addEventListener('focus',()=>{if(view.n==='form')$('q').blur()});
+$('clear').onclick=()=>{go({n:'home'});$('q').focus()};$('add').onclick=()=>openForm(null,view.n==='trip'?view.id:'');
+$('grab').onclick=()=>{const p=$('panel');p.className={'':'full',full:'low',low:''}[p.className]};
+
+const start=h=>{if(h?.view&&(!h.view.id||stop(h.view.id)||trip(h.view.id))&&(h.view.n!=='form'||h.form)){form=h.form;if(h.view.n==='search')$('q').value=h.view.q;go(h.view)}else go({n:'home'});paint();label()};
+new MutationObserver(()=>paint()).observe(document.documentElement,{attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>paint());
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,form}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

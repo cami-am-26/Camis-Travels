@@ -4,6 +4,10 @@ A travel map and blog: tap a pin to see photos, stories and tips on what to do, 
 
 **Status:** the clickable mockup is approved. The real app is not built yet.
 
+## Try the mockup
+
+Download this repository and open [`mockup/index.html`](mockup/index.html) in a browser. The sample trips are invented, drawings stand in for photos, and anything you add stays in your browser.
+
 ## What it does
 
 The app shows every place Cami has visited on a world map. Each city has its own page, and one trip can include several cities. For example, Amsterdam, Istanbul and Cairo can be three pins joined by one route.
@@ -59,7 +63,7 @@ Everything should run on free plans.
 
 - [x] Approve the definition and mockup
 - [x] Create the repository
-- [ ] Add the mockup to this repository
+- [x] Add the mockup to this repository
 - [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
 - [ ] Build the app
 - [ ] Publish on Vercel and test on a phone
