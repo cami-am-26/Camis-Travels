@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="vendor/leaflet-1.9.4.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gabarito:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--sea:light-dark(#6fc7d3,#0b2c36);--land:light-dark(#fdfcf6,#21505c);--edge:light-dark(#a9cfd0,#0b2c36);
---bg:light-dark(#fff,#0f1f25);--up:light-dark(#eef6f6,#1b3139);--ink:light-dark(#0d2f39,#f1f8f8);--mut:light-dark(#4d6a72,#a5bec4);--line:light-dark(#d5e4e5,#2b454e);
---pin:light-dark(#e2331f,#ff5a45);--onpin:light-dark(#fff,#210a06);--sun:#ffc42e}
+:root{color-scheme:light dark;--sea:light-dark(#7fd8cf,#0d3335);--land:light-dark(#fdf5ea,#2c5f5d);--edge:light-dark(#d9bfa6,#0d3335);
+--bg:light-dark(#fffdfa,#241216);--up:light-dark(#e3f5f2,#3a1f25);--ink:light-dark(#3b1219,#fdf0e8);--mut:light-dark(#76504f,#d6b3ac);--line:light-dark(#ead9cd,#57333a);
+--pin:light-dark(#7d1b34,#ee7f6a);--onpin:light-dark(#fff,#2b0a0c);--sun:light-dark(#c8643c,#e58a5f);--aqua:#8fe5dc;--wine:light-dark(#7d1b34,#661529)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -24,19 +24,19 @@ p{margin:0}.mut{color:var(--mut);font-size:15px}
 #map{position:fixed;inset:0;background:var(--sea);z-index:0;font:inherit}
 .leaflet-container a{color:inherit}
 .leaflet-control-attribution{font-size:13px!important;background:none!important;color:var(--ink)!important}
-.leaflet-bar{border:0!important;box-shadow:0 2px 10px #0d2f3940}.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
+.leaflet-bar{border:0!important;box-shadow:0 2px 10px #3b121940}.leaflet-bar a{background:var(--bg)!important;color:var(--ink)!important;border-color:var(--line)!important;width:44px!important;height:44px!important;line-height:44px!important}
 .ctry{white-space:nowrap;font-size:13px;color:var(--mut);transform:translate(-50%,-50%);width:auto!important;height:auto!important}
-.pin svg{display:block;filter:drop-shadow(0 3px 3px #0d2f3955);transition:transform .15s;transform-origin:50% 100%}
+.pin svg{display:block;filter:drop-shadow(0 3px 3px #3b121955);transition:transform .15s;transform-origin:50% 100%}
 .pin path{fill:var(--pin);stroke:var(--bg);stroke-width:2}.pin circle{fill:var(--bg)}.pin text{fill:var(--onpin);font:700 16px Figtree,sans-serif;text-anchor:middle}
 .pin span{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:14px;color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 3px var(--land);display:none}
 .near .pin span,.pin:hover span,.pin:focus span,.pin.on span,.pin.leg span{display:block}
 .pin.on svg{transform:scale(1.35)}.pin.on circle{fill:var(--sun)}
 .top{position:fixed;z-index:3;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:8px}
-.top label{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:99px;padding:0 6px 0 16px;box-shadow:0 2px 14px #0d2f3940}
+.top label{flex:1;display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:99px;padding:0 6px 0 16px;box-shadow:0 2px 14px #3b121940}
 .top input{flex:1;border:0;background:none;height:50px;outline:0}.top label:focus-within{outline:3px solid var(--sun)}
 .top svg{flex:none}#clear{width:44px;text-align:center;font-size:22px;color:var(--mut)}
-#add{background:var(--pin);color:var(--onpin);font-weight:700;border-radius:99px;padding:0 20px;box-shadow:0 2px 14px #0d2f3940;white-space:nowrap}
-#panel{position:fixed;z-index:2;left:0;right:0;bottom:0;height:62%;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -4px 24px #0d2f3933;display:flex;flex-direction:column}
+#add{background:var(--pin);color:var(--onpin);font-weight:700;border-radius:99px;padding:0 20px;box-shadow:0 2px 14px #3b121940;white-space:nowrap}
+#panel{position:fixed;z-index:2;left:0;right:0;bottom:0;height:62%;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:0 -4px 24px #3b121933;display:flex;flex-direction:column}
 #panel.low{height:26%}#panel.full{height:calc(100% - 84px)}
 #grab{align-self:center;width:88px;min-height:30px;display:grid;place-items:center;flex:none}#grab i{width:44px;height:5px;border-radius:9px;background:var(--line)}
 #body{flex:1;overflow:auto;padding:0 18px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
@@ -69,10 +69,10 @@ textarea{resize:vertical;line-height:1.45}fieldset{border:0;padding:0;margin:0}
 input[type=file]{padding:10px 0;width:100%}
 .err{color:var(--pin);font-weight:600;margin-top:12px}
 .note{font-size:14px;color:var(--mut);margin-top:22px}
-#home{flex:none;width:50px;height:50px;border-radius:50%;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 14px #0d2f3940}
+#home{flex:none;width:50px;height:50px;border-radius:50%;background:var(--bg);display:grid;place-items:center;box-shadow:0 2px 14px #3b121940}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0 18px}.stats b,.fly b{display:block;font:700 34px/1 Gabarito,Figtree,sans-serif}.stats span{font-size:14px;color:var(--mut)}
-.fly{background:light-dark(#0d4350,#174a57);color:#fff;border-radius:18px;padding:18px;display:grid;gap:14px}.fly b{font-size:38px;color:var(--sun)}
-.moon{position:relative;height:36px;display:flex;align-items:center}.moon i{flex:1;height:6px;margin:0 -2px;background:#ffffff38}.moon i i{display:block;height:6px;margin:0;background:var(--sun)}.moon svg{flex:none}
+.fly{background:var(--wine);color:#fff;border-radius:18px;padding:18px;display:grid;gap:14px}.fly b{font-size:38px;color:var(--aqua)}
+.moon{position:relative;height:36px;display:flex;align-items:center}.moon i{flex:1;height:6px;margin:0 -2px;background:#ffffff38}.moon i i{display:block;height:6px;margin:0;background:var(--aqua)}.moon svg{flex:none}
 .th .cov{outline:4px solid var(--sun)}.th div>button:first-child{position:static;width:auto;min-height:0;display:block}
 #toast{position:fixed;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:4px 20px;display:flex;gap:16px;align-items:center;white-space:nowrap}#toast[hidden]{display:none}#toast button{font-weight:700;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

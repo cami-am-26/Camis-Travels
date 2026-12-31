@@ -23,6 +23,18 @@ It is designed for phones first and also works on a computer. The app is in Engl
 - **Search:** by city, country or tip. If nothing matches, it says so and suggests countries.
 - **Add or edit a place:** for the owner only.
 
+## Colors
+
+Aquatic tones against reddish, earthy ones. The app has a light and a dark version.
+
+| Color | Light | Used for |
+|---|---|---|
+| Aqua | `#7fd8cf` | Sea and highlights |
+| Burgundy | `#7d1b34` | Pins, main buttons and the distance card |
+| Terracotta | `#c8643c` | Routes and selected items |
+| Sand | `#fdf5ea` | Land |
+| Dark reddish brown | `#3b1219` | Text |
+
 ## What it stores
 
 | Item | Details |
