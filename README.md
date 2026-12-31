@@ -2,7 +2,7 @@
 
 A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.
 
-**Status:** design and colors are defined. Next comes the skeleton of the app: first the database in Supabase, then the site on Vercel.
+**Status:** design and colors are defined. Next comes the skeleton of the app: the database is ready in Supabase, and the site on Vercel comes after.
 
 ## Try the mockup
 
@@ -91,6 +91,8 @@ Everything should run on free plans.
 | Vercel | Putting the app online |
 | OpenStreetMap | Map data |
 
+The database setup for both apps is in [`supabase/migrations`](supabase/migrations).
+
 ## Connection with Restaurant recommendations
 
 [Restaurant recommendations](https://github.com/cami-am-26/restaurant-recommendations) is a separate app with its own link. Both apps will share one Supabase project, with one owner login and one photo storage limit. A city page here could show the restaurants reviewed in that city.
@@ -100,8 +102,9 @@ Everything should run on free plans.
 - [x] Approve the definition and mockup
 - [x] Create the repository
 - [x] Add the mockup to this repository
-- [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
-- [ ] Create the database, permissions and login in Supabase
+- [x] Plan and approve the shared data and permissions for both apps
+- [x] Create the database, permissions and photo space in Supabase
+- [ ] Create the owner login and turn off sign-ups
 - [ ] Build the skeleton
 - [ ] Load the first real trip as a test
 - [ ] Publish on Vercel and test on a phone
