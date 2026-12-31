@@ -2,7 +2,7 @@
 
 A travel map and blog: tap a pin to see photos, stories and tips on what to do, see, eat and buy.
 
-**Status:** the clickable mockup is approved. The real app is not built yet.
+**Status:** design and colors are defined. Next comes the skeleton of the app: first the database in Supabase, then the site on Vercel.
 
 ## Try the mockup
 
@@ -35,13 +35,24 @@ Aquatic tones against reddish, earthy ones. The app has a light and a dark versi
 | Sand | `#fdf5ea` | Land |
 | Dark reddish brown | `#3b1219` | Text |
 
+## First version: the skeleton
+
+The first version is the complete working app with the real content still to come. It includes:
+
+- Home, map, place, trip, search and the form to add or edit a place.
+- The owner login and the shared database.
+- The final colors, in light and dark versions.
+- Clear empty screens where there is no content yet. No invented content goes online.
+
+One real example is loaded first, to check that everything works before adding more.
+
 ## What it stores
 
 | Item | Details |
 |---|---|
 | Trip | Name, starting city and its places in order |
 | Place | City, country, map location, month and year, and how Cami got there (plane, train, bus, car or boat) |
-| Summary | A short text about the visit |
+| Summary | A short text about the visit, including side trips and nearby spots |
 | Tips | Name, short advice and type: Do, See, Eat or Buy |
 | Photos | Up to 10 per place; the first is the cover |
 
@@ -54,7 +65,20 @@ Aquatic tones against reddish, earthy ones. The app has a light and a dark versi
 - Distance is an estimate. It adds up straight lines for plane legs, plus the flight home.
 - "Food spots" counts the Eat tips.
 - Photos are made smaller when uploaded, and their location data is removed.
+- Faces are blurred before uploading when Cami asks for it. House numbers and exact addresses of places to stay are left out unless Cami wants them shown.
+- Personal photos and content live in the app's database, never in this repository.
 - The owner sees how much photo storage is used, with a warning at 80%.
+
+## How content gets added
+
+1. Cami sends the notes and photos in the Claude project, in Spanish or English and in any order.
+2. Claude decides which app it belongs to, puts it in order and writes it in English.
+3. If something is missing or unclear, Claude asks. Nothing is made up.
+4. Cami checks it, and then Claude uploads it to the app.
+
+**What to send for a trip:** the city and country, month and year, what you did, any tips (do, see, eat or buy), up to 10 photos and which one is the cover. For the miles, also the starting city and how you got there.
+
+Cami can also add content directly in the app after logging in.
 
 ## Planned tools
 
@@ -77,9 +101,11 @@ Everything should run on free plans.
 - [x] Create the repository
 - [x] Add the mockup to this repository
 - [ ] Plan the shared data and permissions for both apps, and approve them before creating anything in Supabase
-- [ ] Build the app
+- [ ] Create the database, permissions and login in Supabase
+- [ ] Build the skeleton
+- [ ] Load the first real trip as a test
 - [ ] Publish on Vercel and test on a phone
-- [ ] Add the real trips
+- [ ] Add the other trips little by little
 
 ## Later ideas
 
