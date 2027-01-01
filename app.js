@@ -12,7 +12,7 @@ async function load() {
     return { id: p.id, trip: p.trip_id, cityId: c.id, city: c.name, country: c.country, lat: c.lat, lng: c.lng, date: p.month.slice(0, 7), position: p.position, by: p.arrived_by || '', summary: p.summary,
       tips: (tips[p.id] || []).sort(pos).map(t => ({ k: t.kind, n: t.name, t: t.advice })), photos: (pics[p.id] || []).sort(pos) }; });
   const rest = Object.fromEntries(tables.restaurants.map(r => [r.id, r]));
-  meals = tables.reviews.map(r => ({ id: r.id, name: rest[r.restaurant_id].name, cityId: rest[r.restaurant_id].city_id, rating: r.rating, date: r.month, photo: (rpics[r.id] || []).sort(pos)[0] })).sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date));
+  meals = tables.reviews.map(r => ({ id: r.id, name: rest[r.restaurant_id].name, cityId: rest[r.restaurant_id].city_id, rating: +r.rating, date: r.month, photo: (rpics[r.id] || []).sort(pos)[0] })).sort((a, b) => b.rating - a.rating || b.date.localeCompare(a.date));
   $('add').hidden = !owner;
 }
 const stop = id => stops.find(s => s.id === id), trip = id => trips.find(t => t.id === id);
